@@ -2,99 +2,37 @@ import os
 import numpy as np
 import pandas as pd
 
-PROCESSED_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "data", "processed")
-RESULTS_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "data", "results")
-
-DEATH_RATE = 0.05
-NEW_ELDERLY_RATE = 0.07
-SELF_TO_SEMI = 0.045
-SEMI_TO_DISABLED = 0.10
-
-
-def load_data():
-    population = pd.read_csv(os.path.join(PROCESSED_DIR, "population.csv"), index_col=0)
-    demand = pd.read_csv(os.path.join(PROCESSED_DIR, "service_demand_per_capita.csv"), index_col=0)
-    revenue = pd.read_csv(os.path.join(PROCESSED_DIR, "service_revenue_cost.csv"), index_col=0)
-    cap = pd.read_csv(os.path.join(PROCESSED_DIR, "consumption_cap.csv"))
-    return population, demand, revenue, cap
-
-
-def predict_population(population, years=5):
-    """1.1 递推预测未来5年每个小区各类老人数量"""
-    communities = population.index.tolist()
-    n = len(communities)
-
-    S = population["自理老人"].values.astype(float)
-    H = population["半失能老人"].values.astype(float)
-    D = population["失能老人"].values.astype(float)
-
-    history = [{"year": 0, "S": S.copy(), "H": H.copy(), "D": D.copy()}]
-
-    for t in range(1, years + 1):
-        T = S + H + D
-        new_elderly = NEW_ELDERLY_RATE * T
-        S_raw = S + new_elderly
-        H_raw = H
-        D_raw = D
-
-        S_surv = S_raw * (1 - DEATH_RATE)
-        H_surv = H_raw * (1 - DEATH_RATE)
-        D_surv = D_raw * (1 - DEATH_RATE)
-
-        S_next = S_surv * (1 - SELF_TO_SEMI)
-        H_next = S_surv * SELF_TO_SEMI + H_surv * (1 - SEMI_TO_DISABLED)
-        D_next = H_surv * SEMI_TO_DISABLED + D_surv
-
-        S, H, D = S_next, H_next, D_next
-        history.append({"year": t, "S": S.copy(), "H": H.copy(), "D": D.copy()})
-
-    return communities, history
-
-
-def format_population_table(communities, history, years=None):
-    """将预测结果格式化为DataFrame"""
-    if years is None:
-        years = list(range(len(history)))
-    records = []
-    for item in history:
-        y = item["year"]
-        if y not in years:
-            continue
-        for i, community in enumerate(communities):
-            total = item["S"][i] + item["H"][i] + item["D"][i]
-            records.append({
-                "年份": y,
-                "小区": community,
-                "自理老人": round(item["S"][i]),
-                "半失能老人": round(item["H"][i]),
-                "失能老人": round(item["D"][i]),
-                "老人总数": round(total),
-            })
-    return pd.DataFrame(records)
+from code.common import (
+    RESULTS_DIR, PROCESSED_DIR,
+    DEATH_RATE, NEW_ELDERLY_RATE, SELF_TO_SEMI, SEMI_TO_DISABLED,
+    DAYS_PER_MONTH,
+    predict_population, load_base_data,
+)
 
 
 def theoretical_monthly_demand(communities, demand, history, year=5):
-    """1.2 第5年末各小区理论月需求次数"""
+    """1.2 第5年末各小区理论月需求次数（分自理、半失能、失能）"""
     item = history[year]
     S = item["S"]
     H = item["H"]
     D = item["D"]
 
     services = demand.index.tolist()
-    result_records = []
+    elderly_types = ["自理", "半失能", "失能"]
+    pop_arrays = [S, H, D]
 
+    result_records = []
     for i, community in enumerate(communities):
-        for service in services:
-            total = (
-                S[i] * demand.loc[service, "自理"]
-                + H[i] * demand.loc[service, "半失能"]
-                + D[i] * demand.loc[service, "失能"]
-            )
-            result_records.append({
-                "小区": community,
-                "服务项目": service,
-                "理论月需求次数": round(total),
-            })
+        for svc in services:
+            for et, pop_arr in zip(elderly_types, pop_arrays):
+                d = demand.loc[svc, et]
+                total = d * pop_arr[i]
+                result_records.append({
+                    "小区": community,
+                    "老人类型": et,
+                    "服务项目": svc,
+                    "理论月需求次数": round(total),
+                })
 
     return pd.DataFrame(result_records)
 
@@ -109,6 +47,8 @@ def constrained_monthly_demand(communities, population, demand, revenue, cap, hi
     incomes = population["人均月收入_元"].values
     services = demand.index.tolist()
     revenue_series = revenue["单次营收_元"]
+
+    FREE_SERVICES = {"紧急救助"}
 
     cap_dict = dict(zip(cap["老人类型"], cap["消费上限比例"]))
     self_cap = cap_dict["自理"]
@@ -127,37 +67,57 @@ def constrained_monthly_demand(communities, population, demand, revenue, cap, hi
         ]:
             limit_amount = income * limit_pct
 
-            theoretical_costs = []
+            paid_cost = 0.0
             for service in services:
+                if service in FREE_SERVICES:
+                    continue
                 d = demand.loc[service, elderly_type]
                 p = revenue_series.get(service, 0)
-                theoretical_costs.append(d * p)
-            total_cost = sum(theoretical_costs)
+                paid_cost += d * p
 
-            if total_cost > limit_amount:
-                ratio = limit_amount / total_cost
-            else:
-                ratio = 1.0
+            ratio = min(1.0, limit_amount / paid_cost) if paid_cost > 0 else 1.0
 
-            for j, service in enumerate(services):
+            for service in services:
                 d = demand.loc[service, elderly_type]
-                constrained_d = round(d * ratio) if ratio < 1.0 else d
+                constrained_d = d if service in FREE_SERVICES else d * ratio
+                total_val = round(constrained_d * count)
                 result_records.append({
                     "小区": community,
                     "老人类型": elderly_type,
                     "服务项目": service,
-                    "月均需求次数_每人": constrained_d,
-                    "月均需求次数_总计": round(constrained_d * count),
+                    "月均需求次数_每人": round(constrained_d, 2),
+                    "月均需求次数_总计": total_val,
                 })
 
     return pd.DataFrame(result_records)
 
 
+def format_population_table(communities, history, years=None):
+    if years is None:
+        years = list(range(len(history)))
+    records = []
+    for item in history:
+        y = item["year"]
+        if y not in years:
+            continue
+        for i, community in enumerate(communities):
+            total = item["S"][i] + item["H"][i] + item["D"][i]
+            records.append({
+                "年份": y,
+                "小区": community,
+                "自理老人": round(item["S"][i], 1),
+                "半失能老人": round(item["H"][i], 1),
+                "失能老人": round(item["D"][i], 1),
+                "老人总数": round(total, 1),
+            })
+    return pd.DataFrame(records)
+
+
 def solve_problem1():
     os.makedirs(RESULTS_DIR, exist_ok=True)
 
-    population, demand, revenue, cap = load_data()
-    communities, history = predict_population(population, years=5)
+    population, demand, revenue, cap, _ = load_base_data()
+    communities, history, S5, H5, D5 = predict_population(population, years=5)
 
     pop_table = format_population_table(communities, history, years=[1, 2, 3, 4, 5])
     pop_table.to_csv(os.path.join(RESULTS_DIR, "1.1_population_prediction.csv"), index=False, encoding="utf-8-sig")
@@ -167,7 +127,7 @@ def solve_problem1():
         index=["年份"], columns="小区",
         values=["自理老人", "半失能老人", "失能老人", "老人总数"],
     )
-    print(pivot1.to_string(float_format=lambda x: f"{x:.0f}"))
+    print(pivot1.to_string(float_format=lambda x: f"{x:.1f}"))
 
     theo_demand = theoretical_monthly_demand(communities, demand, history, year=5)
     theo_demand.to_csv(os.path.join(RESULTS_DIR, "1.2_theoretical_demand.csv"), index=False, encoding="utf-8-sig")
