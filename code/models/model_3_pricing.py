@@ -117,7 +117,8 @@ def evaluate_station_pricing(
         subsidy = min(non_emerg_annual * SUBSIDY_PER_VISIT, annual_subsidy_cap)
 
         profit = station_revenue - station_direct_cost + subsidy - mgmt - depr
-        profit_rate = profit / (mgmt + depr)
+        total_cost = station_direct_cost + mgmt + depr
+        profit_rate = profit / total_cost if total_cost > 0 else 0.0
 
         if profit_rate < MIN_PROFIT_RATE - 1e-9:
             continue
@@ -201,7 +202,8 @@ def solve_uniform_s3_1(
         subsidy = min(non_emerg_annual * SUBSIDY_PER_VISIT, annual_subsidy_cap)
 
         profit = station_revenue - station_direct_cost + subsidy - mgmt - depr
-        profit_rate = profit / (mgmt + depr)
+        total_cost = station_direct_cost + mgmt + depr
+        profit_rate = profit / total_cost if total_cost > 0 else 0.0
         return float(profit_rate), s_j, float(subsidy), float(station_revenue), float(station_direct_cost), float(profit)
 
     pr_at_base, *_ = compute_for_multiplier(1.0)
@@ -303,7 +305,7 @@ def solve_problem3():
     )
     services = list(demand.index)
 
-    base_prices = revenue["单次营收_元"].values.astype(float)
+    base_prices = revenue["单次直接支出_元"].values.astype(float)
     direct_costs = revenue["单次直接支出_元"].values.astype(float)
 
     q2_df = load_q2_solution()

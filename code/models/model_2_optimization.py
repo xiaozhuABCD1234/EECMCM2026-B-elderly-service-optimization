@@ -17,9 +17,9 @@ from code.common import (
     NEW_ELDERLY_RATE,
     SELF_TO_SEMI,
     SEMI_TO_DISABLED,
+    W1, W2, W3,
     s1_distance,
     s2_response,
-    s3_price,
     overall_satisfaction,
     load_base_data,
     predict_population,
@@ -78,7 +78,7 @@ def assign_user_equilibrium(
 ):
     """
     用户均衡分配：迭代至每小区选择满意度最高的服务站。
-    满意度 = 0.2×s1(距离) + 0.3×s2(负载率) + 0.5
+    满意度 = W1×s1(距离) + W2×s2(负载率) + W3×S3 (S3=0.60)
     s2 取决于站点负载，形成固定点问题 → 最佳响应动态求解。
     """
     n = len(communities)
@@ -125,7 +125,7 @@ def assign_user_equilibrium(
             if assigned_i >= 0:
                 d_current = dist_matrix[j][assigned_i]
                 s1_current = s1_distance(d_current) if d_current <= MAX_DIST else 0.0
-                sat_current = 0.2 * s1_current + 0.3 * s2_vals[assigned_i] + 0.5
+                sat_current = W1 * s1_current + W2 * s2_vals[assigned_i] + W3 * 0.6
 
                 best_i = assigned_i
                 best_sat = sat_current
@@ -141,7 +141,7 @@ def assign_user_equilibrium(
                         continue
                     s1_i = s1_distance(d)
                     new_s2_i = s2_response(new_load / cap[i])
-                    sat_i = 0.2 * s1_i + 0.3 * new_s2_i + 0.5
+                    sat_i = W1 * s1_i + W2 * new_s2_i + W3 * 0.6
                     if sat_i > best_sat:
                         best_sat = sat_i
                         best_i = i
@@ -181,6 +181,9 @@ def assign_user_equilibrium(
     return assignment, remaining_cap, s1_values, s2_vals
 
 
+S3_Q2 = 0.6
+
+
 def evaluate_config(communities, config, distance_matrix, daily_demand, population):
     S5, H5, D5 = population
     total_elderly = (S5 + H5 + D5).sum()
@@ -200,7 +203,7 @@ def evaluate_config(communities, config, distance_matrix, daily_demand, populati
             covered_count += 1
             s1 = s1_values[j]
             s2 = s2_values.get(assignment[j], 0.6)
-            s3 = 1.0
+            s3 = S3_Q2
             satisfaction_scores[j] = overall_satisfaction(s1, s2, s3)
         else:
             satisfaction_scores[j] = 0.0
@@ -268,7 +271,7 @@ def evaluate_config_greedy(
             covered_count += 1
             s1 = s1_values[j]
             s2 = s2_values.get(assignment[j], 0.6)
-            s3 = 1.0
+            s3 = S3_Q2
             satisfaction_scores[j] = overall_satisfaction(s1, s2, s3)
         else:
             satisfaction_scores[j] = 0.0

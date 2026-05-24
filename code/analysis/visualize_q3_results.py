@@ -1,16 +1,21 @@
 import matplotlib
 matplotlib.use("Agg")
 
+import sys
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import pandas as pd
 import numpy as np
-from pathlib import Path
 
 from code.common import W1, W2, W3
 
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
 RESULTS_DIR = BASE_DIR / "data" / "results"
 OUT_DIR = RESULTS_DIR / "figures"
 OUT_DIR.mkdir(parents=True, exist_ok=True)

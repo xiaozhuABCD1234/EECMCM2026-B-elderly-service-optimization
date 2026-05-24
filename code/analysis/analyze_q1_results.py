@@ -65,6 +65,9 @@ CK = "#3D3D3D"
 C10 = ["#5B7FB4", "#D47171", "#CCB35F", "#7DB37D", "#B078B0",
        "#E8915E", "#5FB5B3", "#C77FA3", "#8C8C8C", "#C9A558"]
 
+SVC_COLORS = [C10[i] for i in [0, 1, 2, 3, 4, 5]]
+SVC_LABELS = ["助餐", "日间照料", "上门护理", "康复理疗", "助浴", "紧急救助"]
+
 
 def save(fig, name: str):
     fig.savefig(OUT_DIR / f"{name}.pdf")
@@ -249,28 +252,32 @@ def plot_r3(theo):
 # ==================== R4: 各老人类型服务需求构成 ====================
 
 def plot_r4(theo):
-    fig, ax = plt.subplots(figsize=(5.8, 3.2))
+    fig, axes = plt.subplots(1, 3, figsize=(7.8, 3.2))
+    elder_types = ["自理", "半失能", "失能"]
     agg = theo.groupby(["老人类型", "服务项目"])["理论月需求次数"].sum()
-    types = ["自理", "半失能", "失能"]
-    services = ["助餐", "日间照料", "上门护理", "康复理疗", "助浴", "紧急救助"]
-    colors = [CS, CM, CD]
-    x = np.arange(len(services))
-    w = 0.25
 
-    for i, t in enumerate(types):
-        vals = [agg.get((t, s), 0) for s in services]
-        ax.bar(x + (i - 1) * w, vals, w, color=colors[i], label=t, zorder=3)
+    for ax, typ in zip(axes, elder_types):
+        vals = [agg.get((typ, s), 0) for s in SVC_LABELS]
+        total = sum(vals)
+        wedges, texts, autotexts = ax.pie(
+            vals, colors=SVC_COLORS, autopct=lambda p: f"{p:.1f}%" if p > 3 else "",
+            startangle=90, pctdistance=0.80,
+            wedgeprops=dict(width=0.35, edgecolor="white", linewidth=0.5)
+        )
+        for t in autotexts:
+            t.set_fontsize(7)
+        if total >= 10000:
+            ax.text(0, 0, f"{total/10000:.2f}万\n次/月", ha="center", va="center",
+                    fontsize=8.5, color="#444444")
+        else:
+            ax.text(0, 0, f"{total:.0f}\n次/月", ha="center", va="center",
+                    fontsize=8.5, color="#444444")
+        ax.set_title(typ, fontsize=9)
 
-    ax.set_xlabel("服务项目")
-    ax.set_ylabel("月需求（次）")
-    ax.set_title("各类型老人理论月需求构成")
-    ax.set_xticks(x)
-    ax.set_xticklabels(services)
-    ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1), borderaxespad=0)
-    ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f"{int(x):,}"))
-    ax.grid(True, axis="y")
-    ax.tick_params(bottom=True, left=True)
-    fig.tight_layout(pad=0.6)
+    fig.legend(wedges, SVC_LABELS, loc="upper left", bbox_to_anchor=(1.02, 1),
+               borderaxespad=0, fontsize=7.5)
+    fig.suptitle("各类型老人理论月需求构成", fontsize=10)
+    fig.subplots_adjust(wspace=0.10, left=0.10, right=0.88, top=0.82)
     save(fig, "q1_r4_demand_by_elder_type")
 
 
@@ -317,33 +324,32 @@ def plot_r5(theo, cons):
 # ==================== R6: 人均服务需求模式 ====================
 
 def plot_r6(cons):
-    fig, axes = plt.subplots(1, 3, figsize=(7.0, 3.0), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(7.8, 3.2))
     elder_types = ["自理", "半失能", "失能"]
-    colors = [CS, CM, CD]
-    services = ["助餐", "日间照料", "上门护理", "康复理疗", "助浴", "紧急救助"]
 
-    for ax, typ, c in zip(axes, elder_types, colors):
-        sub = cons[(cons["老人类型"] == typ)]
+    for ax, typ in zip(axes, elder_types):
+        sub = cons[cons["老人类型"] == typ]
         vals = []
-        for s in services:
+        for s in SVC_LABELS:
             row = sub[sub["服务项目"] == s]
             vals.append(row["月均需求次数_每人"].iloc[0] if not row.empty else 0)
 
-        y = np.arange(len(services))
-        ax.barh(y, vals, height=0.55, color=c, alpha=0.85, zorder=3,
-                edgecolor="white", linewidth=0.4)
-        ax.set_yticks(y)
-        ax.set_yticklabels(services, fontsize=7.5)
+        total = sum(vals)
+        wedges, texts, autotexts = ax.pie(
+            vals, colors=SVC_COLORS, autopct=lambda p: f"{p:.1f}%" if p > 3 else "",
+            startangle=90, pctdistance=0.80,
+            wedgeprops=dict(width=0.35, edgecolor="white", linewidth=0.5)
+        )
+        for t in autotexts:
+            t.set_fontsize(7)
+        ax.text(0, 0, f"{total:.1f}\n次/人·月", ha="center", va="center",
+                fontsize=8.5, color="#444444")
         ax.set_title(typ, fontsize=9)
-        ax.set_xlim(0, max(vals) * 1.25)
-        ax.grid(True, axis="x")
-        ax.tick_params(bottom=True, left=True)
-        for i, v in enumerate(vals):
-            if v > 0:
-                ax.text(v + 0.3, i, f"{v:.1f}", va="center", fontsize=7.5, color="#444444")
 
-    fig.suptitle("约束后人均月需求次数（按老人类型）", fontsize=10, y=1.02)
-    fig.subplots_adjust(wspace=0.10, left=0.16, right=0.96, top=0.85)
+    fig.legend(wedges, SVC_LABELS, loc="upper left", bbox_to_anchor=(1.02, 1),
+               borderaxespad=0, fontsize=7.5)
+    fig.suptitle("约束后人均月需求构成（按老人类型）", fontsize=10)
+    fig.subplots_adjust(wspace=0.10, left=0.10, right=0.88, top=0.82)
     save(fig, "q1_r6_per_capita_demand")
 
 

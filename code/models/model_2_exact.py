@@ -115,7 +115,7 @@ def inner_ilp_coverage(
         if assignment[j] >= 0:
             s1 = s1_values[j]
             s2 = s2_values.get(assignment[j], 0.6)
-            s3 = 1.0
+            s3 = 0.6
             satisfaction_scores[j] = overall_satisfaction(s1, s2, s3)
 
     return assignment, s1_values, s2_values, satisfaction_scores, station_loads
