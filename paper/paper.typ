@@ -6,22 +6,17 @@
 // preamble.typ — 页面设置、字体、全局样式、辅助宏
 // ============================================================
 
-// --- 页面设置 ---
-// #set page(
-//   paper: "a4",
-//   margin: (left: 3.17cm, right: 3.17cm, top: 2.54cm, bottom: 2.54cm),
-//   numbering: "1",
-//   header: context {
-//     if counter(page).get().first() > 1 {
-//       align(right + horizon)[
-//         #smallcaps[EECMCM 2026] \ Problem B \
-//         #set text(size: 7pt, fill: luma(120))
-//         嵌入式社区养老服务站的建设与优化
-//       ]
-//     }
-//   },
-//   header-ascent: 1.2cm,
-// )
+#import "@preview/codly:1.3.0": codly, codly-init
+#show: codly-init.with()
+#codly(
+  number-format: n => str(n),
+  zebra-fill: luma(245),
+  stroke: 0.4pt + luma(200),
+  display-icon: false,
+  languages: (
+    python: (name: "Python", color: rgb("#3776AB")),
+  ),
+)
 
 // --- 字体设置 ---
 #set text(
@@ -150,20 +145,20 @@
   在第5年末，10个小区老年人口总数从基准年的6864人增长至7578人，增长率为10.4%。
   在此基础上，结合各类型老人的人均服务需求数据和收入消费约束，计算得到理论服务需求与约束后实际需求。
 
-   针对问题二，构建双层规划模型。外层通过枚举法在120万元建设预算约束下搜索最优的站址—规模组合（共搜索50,000余种可行配置）；
-   内层采用用户均衡分配（User Equilibrium）模拟各小区对服务站的自主选择行为，以加权满意度（0.5×覆盖率+0.5×平均满意度）为目标。
-   满意度由距离满意度 $S_1$（分段函数，1000m为服务半径上限）、响应满意度 $S_2$（分段函数，反映站点负荷率）
-   和价格满意度 $S_3$（基于当前营收价与基准价的比例取 $S_3=0.6$）构成。
-   得到最优方案为：B小区建设大型站（45万）、C小区建设中型站（32万）、I小区建设中型站（32万），总计109万元。
-   该方案覆盖81.7%的老年人口，综合目标值为0.742，平均满意度0.668。
-   为验证最优性，还实现了贪心分配、模拟退火（SA）和整数线性规划（ILP）三种对照算法，结果一致，确认全局最优。
+  针对问题二，构建双层规划模型。外层通过枚举法在120万元建设预算约束下搜索最优的站址—规模组合（共搜索50,000余种可行配置）；
+  内层采用用户均衡分配（User Equilibrium）模拟各小区对服务站的自主选择行为，以加权满意度（0.5×覆盖率+0.5×平均满意度）为目标。
+  满意度由距离满意度 $S_1$（分段函数，1000m为服务半径上限）、响应满意度 $S_2$（分段函数，反映站点负荷率）
+  和价格满意度 $S_3$（基于当前营收价与基准价的比例取 $S_3=0.6$）构成。
+  得到最优方案为：B小区建设大型站（45万）、C小区建设中型站（32万）、I小区建设中型站（32万），总计109万元。
+  该方案覆盖81.7%的老年人口，综合目标值为0.742，平均满意度0.668。
+  为验证最优性，还实现了贪心分配、模拟退火（SA）和整数线性规划（ILP）三种对照算法，结果一致，确认全局最优。
 
-   针对问题三，在固定选址方案基础上，引入政府补贴机制（2元/人次），
-   在利润率 $[0\%, 8\%]$ 的约束下最大化加权满意度 $S = 0.2S_1 + 0.3S_2 + 0.5S_3$。
-   其中价格满意度 $S_3$ 的基准价为附件2中的单次服务直接支出，
-   采用二分搜索结合枚举法求解各站各项服务的最优定价。
-   结果表明，各站均将上门护理服务提价至基准价的1.5倍（$S_3=0.6$），其余服务维持基准价（$S_3=1.0$），
-   加权价格满意度保持在0.97左右，综合满意度为0.81—0.90，各站利润率在0.33%—1.34%之间。
+  针对问题三，在固定选址方案基础上，引入政府补贴机制（2元/人次），
+  在利润率 $[0\%, 8\%]$ 的约束下最大化加权满意度 $S = 0.2S_1 + 0.3S_2 + 0.5S_3$。
+  其中价格满意度 $S_3$ 的基准价为附件2中的单次服务直接支出，
+  采用二分搜索结合枚举法求解各站各项服务的最优定价。
+  结果表明，各站均将上门护理服务提价至基准价的1.5倍（$S_3=0.6$），其余服务维持基准价（$S_3=1.0$），
+  加权价格满意度保持在0.97左右，综合满意度为0.81—0.90，各站利润率在0.33%—1.34%之间。
 
   #v(0.8em)
   *关键词*：嵌入式养老；队列要素法；选址优化；用户均衡；定价策略
@@ -191,7 +186,7 @@
 就近为老年人提供助餐、日间照料、上门护理、康复理疗、助浴和紧急救助等多样化服务。
 然而，如何合理选址布点、确定服务站规模、制定服务价格，以实现资源的最优配置，是亟需解决的关键问题。
 
-==  问题要求
+== 问题要求
 本题以某城市10个居民小区为研究对象，已知各小区老年人口结构、人均收入水平、小区间距离等基础数据，
 要求解决以下三个问题：
 + 预测未来5年各小区老年人口规模与结构变化，并计算理论服务需求与收入约束后的实际需求。
@@ -320,6 +315,11 @@
 ) <fig:coverage-range>
 
 == MDS拓扑分析
+为直观展示10个小区的空间拓扑关系，采用经典多维尺度分析（Classical MDS）将距离矩阵降至二维坐标，
+结果如图 @fig:topology 所示。图中虚线圆表示以站点为中心、半径1000m的有效覆盖范围，
+可以看出C、G、I三小区在地理上处于相对中心的位置，具有较好的辐射覆盖能力，
+而E、F小区偏居一隅，与各站点的距离均超出服务半径，难以被现有方案覆盖。
+
 #fig-img(
   "../data/processed/figures/topology_map.pdf",
   [基于MDS的10个小区二维拓扑地图（虚线表示距离≤1000m的可达关系）],
@@ -335,9 +335,9 @@
 采用队列要素法（Cohort-Component Method）@shryock1973 @preston2001 对未来5年的老年人口进行递推预测。
 离散时间下的递推方程为：
 
-$ S_t+1 &= S_t (1-d)(1-p_1) + r (S_t + H_t + D_t) $ <eq:cohort-S>
-$ H_t+1 &= S_t (1-d) p_1 + H_t (1-d)(1-p_2) $ <eq:cohort-H>
-$ D_t+1 &= H_t (1-d) p_2 + D_t (1-d) $ <eq:cohort-D>
+$ S_(t+1) & = S_t (1-d)(1-p_1) + r (S_t + H_t + D_t) $ <eq:cohort-S>
+$ H_(t+1) & = S_t (1-d) p_1 + H_t (1-d)(1-p_2) $ <eq:cohort-H>
+$ D_(t+1) & = H_t (1-d) p_2 + D_t (1-d) $ <eq:cohort-D>
 
 其中，$S_t, H_t, D_t$ 分别为第 $t$ 年初的自理、半失能、失能老人数；
 $d=0.05$ 为年死亡率；$p_1=0.045$ 为自理转半失能概率；$p_2=0.10$ 为半失能转失能概率；
@@ -358,7 +358,7 @@ $r=0.07$ 为新进老年人口比例。
 ) <fig:yr5-structure>
 
 == 服务需求计算
-基于人均月需求数据，第5年各小区的理论服务需求（每月总次数）可达数百万次。
+基于人均月需求数据，第5年各小区的理论服务需求（每月总次数）合计超过200万次。
 根据收入消费约束，每类老人的消费上限为：
 
 $ "limit"_i = I_i times lambda_i $ <eq:budget-constraint>
@@ -411,29 +411,33 @@ $ "limit"_i = I_i times lambda_i $ <eq:budget-constraint>
 === 距离满意度 $S_1$
 距离满意度反映老年人前往服务站的便利程度，定义为距离 $d_(i j)$ 的分段函数：
 
-$ S_1(d_(i j)) = cases(
-  1.00 &"if" 0 < d_(i j) <= 300,     // 步行可达
-  0.90 &"if" 300 < d_(i j) <= 500,   // 较短距离
-  0.75 &"if" 500 < d_(i j) <= 650,   // 中等距离
-  0.60 &"if" 650 < d_(i j) <= 1000,  // 较长距离
-  0.0  &"otherwise"                  // 超出服务半径
-) $ <eq:s1-dist>
+$
+  S_1(d_(i j)) = cases(
+    1.00 & "if" 0 < d_(i j) <= 300, // 步行可达
+    0.90 & "if" 300 < d_(i j) <= 500, // 较短距离
+    0.75 & "if" 500 < d_(i j) <= 650, // 中等距离
+    0.60 & "if" 650 < d_(i j) <= 1000, // 较长距离
+    0.0 & "otherwise" // 超出服务半径
+  )
+$ <eq:s1-dist>
 
 当距离超过1000m时，$S_1=0$，即服务半径上限为1000m。
 
 === 响应满意度 $S_2$
 响应满意度反映服务站负荷对服务质量的影响，定义为站点日负荷率 $rho_j$ 的分段函数：
 
-$ S_2(rho_j) = cases(
-  1.00 &"if" rho_j <= 0.60,  // 低负荷，响应快
-  0.93 &"if" 0.60 < rho_j <= 0.75,
-  0.85 &"if" 0.75 < rho_j <= 0.85,
-  0.72 &"if" 0.85 < rho_j <= 0.95,
-  0.60 &"if" 0.95 < rho_j <= 1.00,
-  0.0  &"otherwise"           // 超负荷
-) $ <eq:s2-response>
+$
+  S_2(rho_j) = cases(
+    1.00 & "if" rho_j <= 0.60, // 低负荷，响应快
+    0.93 & "if" 0.60 < rho_j <= 0.75,
+    0.85 & "if" 0.75 < rho_j <= 0.85,
+    0.72 & "if" 0.85 < rho_j <= 0.95,
+    0.60 & "if" 0.95 < rho_j <= 1.00,
+    0.0 & "otherwise" // 超负荷
+  )
+$ <eq:s2-response>
 
-其中 $rho_j = "实际服务人次" / Q_k$，$Q_k$ 为规模 $k$ 站点的日服务能力上限。
+其中 $rho_j = "理论服务人次" / Q_k$，$Q_k$ 为规模 $k$ 站点的日服务能力上限。
 
 === 综合满意度
 根据附件5的评分规则，综合满意度由三个因素构成：
@@ -441,10 +445,10 @@ $ S_2(rho_j) = cases(
 $ S = 0.2 S_1 + 0.3 S_2 + 0.5 S_3 $ <eq:s-composite>
 
 其中价格满意度 $S_3$ 在本问题中根据当前营收价与基准价的比例确定。
- 附件2的营收数据显示，各服务项目的现行定价为直接支出的1.22—1.25倍，
- 对照满意度评分规则属于"高溢价"级别（高出基准价20%以上），因此本问题中取 $S_3=0.6$。
- 问题三将在此基础上进一步优化定价以提高 $S_3$。
- 取值区间为 $[0.6, 1.0]$，低于0.6的取值被截断至0.6。
+附件2的营收数据显示，各服务项目的现行定价为直接支出的1.22—1.25倍，
+对照满意度评分规则属于"高溢价"级别（高出基准价20%以上），因此本问题中取 $S_3=0.6$。
+问题三将在此基础上进一步优化定价以提高 $S_3$。
+取值区间为 $[0.6, 1.0]$，低于0.6的取值被截断至0.6。
 
 另外，题目规定实际有效服务人次等于理论需求人次乘以满意度 $S$。
 满意度通过影响有效服务人次改变了站点实际负荷率 $rho_j$，进而反馈影响 $S_2$，
@@ -453,12 +457,12 @@ $ S = 0.2 S_1 + 0.3 S_2 + 0.5 S_3 $ <eq:s-composite>
 == 双层规划模型
 本问题采用双层规划（Bi-Level Programming）框架：
 
-$ max F &= 0.5 times C + 0.5 times overline(S) $ <eq:blp-objective>
+$ max F & = 0.5 times C + 0.5 times overline(S) $ <eq:blp-objective>
 
-$ "s.t." &quad sum_(j in J) C_(k_j) <= B $ <eq:blp-budget>
-$ &quad k_j in {1, 2, 3} $ <eq:blp-scale>
-$ &quad i in I, j in J, d_(i j) <= D_("max") $ <eq:blp-distance>
-$ &quad overline(S) = (1) / (|I_("cov")|) sum_(i in I_("cov")) S_i $ <eq:blp-avg-s>
+$ "s.t." & quad sum_(j in J) C_(k_j) <= B $ <eq:blp-budget>
+$ & quad k_j in {1, 2, 3} $ <eq:blp-scale>
+$ & quad i in I, j in J, d_(i j) <= D_("max") $ <eq:blp-distance>
+$ & quad overline(S) = (1) / (|I_("cov")|) sum_(i in I_("cov")) S_i $ <eq:blp-avg-s>
 
 其中 $J$ 为备选建站位置集合，$I$ 为小区集合，$I_("cov")$ 为被覆盖的小区集合，
 $C$ 为覆盖率（被覆盖老年人口 / 总老年人口），$B = 120$ 万元为建设预算上限。
@@ -580,8 +584,8 @@ $ O(N_("config") I N K) = O(5.0 times 10^4 times 30 times 10 times 3) approx O(4
 ) <fig:q2-time>
 
 四种算法均达到相同的目标值 $F = 0.742$（覆盖率81.7%、平均满意度0.668），
- 验证了该最优解的全局最优性。在运行时间方面，穷举+贪心最快（0.39秒），
- ILP最慢（1.20秒），均在可接受范围内。
+验证了该最优解的全局最优性。运行时间对比如图 @fig:q2-time 所示，
+穷举+贪心最快（0.39秒），ILP最慢（1.20秒），均在可接受范围内。
 
 // ============================================================
 // 7. 问题三：定价与补贴优化
@@ -596,16 +600,18 @@ $ O(N_("config") I N K) = O(5.0 times 10^4 times 30 times 10 times 3) approx O(4
 == 价格优化模型
 
 === 价格满意度 $S_3$
- 价格满意度反映老年人对服务价格水平的接受程度。
- 设基准价为 $p_j^0$（即附件2中的单次服务直接支出，见 $\S$ 数据预处理），
- 实际定价为 $p_j$，则价格满意度定义为溢价比例的分段函数：
+价格满意度反映老年人对服务价格水平的接受程度。
+设基准价为 $p_j^0$（即附件2中的单次服务直接支出，见 $\S$ 数据预处理），
+实际定价为 $p_j$，则价格满意度定义为溢价比例的分段函数：
 
-$ S_3(p_j) = cases(
-  1.00 &"if" p_j / p_j^0 <= 1.00,          // 平价（不高于基准价）
-  0.90 &"if" 1.00 < p_j / p_j^0 <= 1.10,   // 微溢价（高出10%以内）
-  0.75 &"if" 1.10 < p_j / p_j^0 <= 1.20,   // 中溢价（高出10%~20%）
-  0.60 &"if" 1.20 < p_j / p_j^0,            // 高溢价（高出20%以上）
-) $ <eq:s3-price>
+$
+  S_3(p_j) = cases(
+    1.00 & "if" p_j / p_j^0 <= 1.00, // 平价（不高于基准价）
+    0.90 & "if" 1.00 < p_j / p_j^0 <= 1.10, // 微溢价（高出10%以内）
+    0.75 & "if" 1.10 < p_j / p_j^0 <= 1.20, // 中溢价（高出10%~20%）
+    0.60 & "if" 1.20 < p_j / p_j^0, // 高溢价（高出20%以上）
+  )
+$ <eq:s3-price>
 
 === 加权满意度
 在问题二的基础上引入价格满意度后，综合满意度更新为：
@@ -619,18 +625,20 @@ $ S = 0.2 S_1 + 0.3 S_2 + 0.5 S_3 $ <eq:s3-composite>
 
 $ pi_j = (R_j - C_j^("dir") + G_j - M_j - D_j) / (C_j^("dir") + M_j + D_j) $ <eq:profit-rate>
 
- 其中 $R_j$ 为年营收，$C_j^("dir")$ 为年直接支出，$G_j$ 为年补贴收入，
- $M_j$ 为年管理成本，$D_j$ 为年折旧成本（直线折旧，20年）。
- 分母为年运营成本总额（含直接支出、管理成本和折旧）。
- 约束条件为 $0 <= pi_j <= 8%$。
+其中 $R_j$ 为年营收，$C_j^("dir")$ 为年直接支出，$G_j$ 为年补贴收入，
+$M_j$ 为年管理成本，$D_j$ 为年折旧成本（直线折旧，20年）。
+分母为年运营成本总额（含直接支出、管理成本和折旧）。
+约束条件为 $0 <= pi_j <= 8%$。
 
 实际服务需求受满意度影响：$"有效需求" = "理论需求" times S$，
 即满意度越高的站点，老年人愿意接受的服务次数也越多。
 
 == 求解方法
 采用步进式求解策略：
-1. 首先对所有非紧急服务使用统一价格倍数，通过二分搜索在 $[0.8, 1.5]$ 区间内寻找满足利润率约束的最优定价。
-2. 若统一倍数因 $S_3$ 降低导致需求萎缩而无法满足利润率约束，则进一步对5项服务分别搜索更优的价格组合。
+1. 首先对所有非紧急服务使用统一价格倍数，通过二分搜索在 $[0, 1]$ 区间内降低定价以压缩利润至上限以内；
+  若基准价处利润已低于下限，则转入步骤2。
+2. 对5项服务在 $[1.0, 1.5]$ 区间内枚举4个离散价格水平（对应 $S_3$ 的4个分段），
+  搜索满足利润率约束且最大化加权满意度的定价组合。
 3. 若所有方案均超出利润上限，则选择最接近上限的方案。
 
 == 结果分析
@@ -671,19 +679,19 @@ $ pi_j = (R_j - C_j^("dir") + G_j - M_j - D_j) / (C_j^("dir") + M_j + D_j) $ <eq
   width: 70%,
 ) <fig:q3-accessibility>
 
- 结果显示，三个服务站均选择将上门护理服务定价为基准价的1.5倍（36元/次，$S_3=0.6$），
- 其余服务维持基准价（$S_3=1.0$）。这种差异化定价策略的原因在于：上门护理的需求价格弹性较低
- （失能和半失能老人对此服务具有刚性需求），且其直接支出（24元）与基准价之间的差额最大，
- 提价至1.5倍后每服务人次可获得12元的毛利，足以覆盖固定成本缺口。
- 加权价格满意度 $overline(S)_3$ 保持在0.967—0.968（仅上门护理一项为0.6分，其余均为1.0分）。
+结果显示，三个服务站均选择将上门护理服务定价为基准价的1.5倍（36元/次，$S_3=0.6$），
+其余服务维持基准价（$S_3=1.0$）。这种差异化定价策略的原因在于：上门护理的需求价格弹性较低
+（失能和半失能老人对此服务具有刚性需求），且其直接支出（24元）与基准价之间的差额最大，
+提价至1.5倍后每服务人次可获得12元的毛利，足以覆盖固定成本缺口。
+加权价格满意度 $overline(S)_3$ 保持在0.967—0.968（仅上门护理一项为0.6分，其余均为1.0分）。
 
- 利润率方面，各站的利润率在0.33%—1.34%之间，符合"保本微利"的政策要求。
- 由于分母中包含了直接支出（占总成本90%以上），计算出的利润率显著低于仅以固定成本为分母的数值。
- 补贴收入方面，三个站点均达到了每日补贴上限（大型站2600元/日，中型站1800元/日），
- 总补贴额为226.3万元/年。
+利润率方面，各站的利润率在0.33%—1.34%之间，符合"保本微利"的政策要求。
+由于分母中包含了直接支出（占总成本90%以上），计算出的利润率显著低于仅以固定成本为分母的数值。
+补贴收入方面，三个站点均达到了每日补贴上限（大型站2600元/日，中型站1800元/日），
+总补贴额为226.3万元/年。
 
- 综合满意度方面，各被覆盖小区的综合满意度 $S$ 在0.81—0.90之间，
- 其中小区C因距离满意度较高（$S_1=1.0$）和响应满意度最佳（$S_2=0.72$）而获得最高满意度（0.899）。
+综合满意度方面，各被覆盖小区的综合满意度 $S$ 在0.81—0.90之间，
+其中小区C因距离满意度较高（$S_1=1.0$）和响应满意度最佳（$S_2=0.72$）而获得最高满意度（0.899）。
 
 // ============================================================
 // 8. 问题四：灵敏度分析与方案比较
@@ -707,11 +715,7 @@ $ pi_j = (R_j - C_j^("dir") + G_j - M_j - D_j) / (C_j^("dir") + M_j + D_j) $ <eq
   table(
     columns: (auto, auto, auto, auto, auto),
     table.header[指标][基线][人口参数变化][成本+20%][预算140万],
-    [站点配置],
-      [C中型\ I中型\ B大型],
-      [A小型\ G大型\ I大型],
-      [C中型\ I中型\ B大型],
-      [A小型\ I中型\ G大型\ J大型],
+    [站点配置], [C中型\ I中型\ B大型], [A小型\ G大型\ I大型], [C中型\ I中型\ B大型], [A小型\ I中型\ G大型\ J大型],
     [建设成本（万元）], [109], [108], [109], [140],
     [覆盖率], [81.7%], [74.9%], [81.7%], [100.0%],
     [Q2 满意度], [0.668], [0.689], [0.668], [0.708],
@@ -757,7 +761,7 @@ $ pi_j = (R_j - C_j^("dir") + G_j - M_j - D_j) / (C_j^("dir") + M_j + D_j) $ <eq
 == 模型鲁棒性评价
 
 综合四个场景的对比可知：
-+ 选址配置对人口参数和预算约束较敏感，但对运营成本不敏感；
++ 选址配置对人口参数和预算约束较敏感，但对运营成本不敏感（因 $Q_2$ 目标函数不包含成本项）；
 + 定价方案对各场景均有较好的适应能力，$S_3$ 保持0.96以上；
 + 覆盖率在人口参数变化场景下降至74.9%，说明当前设计方案在人口结构变异下的鲁棒性有待加强；
 + 成本上涨对利润冲击最大（降幅65.8%），建议在政府补贴机制中引入成本指数联动条款。
@@ -777,6 +781,8 @@ $ pi_j = (R_j - C_j^("dir") + G_j - M_j - D_j) / (C_j^("dir") + M_j + D_j) $ <eq
 
 == 缺点与改进方向
 + *假设刚性*：模型假设死亡率、转移率和收入水平在5年内恒定，未考虑突发公共卫生事件等外生冲击。
+  灵敏度分析（第8章）显示，人口参数变化导致最优选址方案和覆盖率发生显著改变，
+  说明模型对参数假设的偏离较为敏感，在实际应用中需定期校准关键参数。
 + *单一目标*：选址优化采用加权和形式，未显式处理帕累托前沿，其前沿形状和权衡关系有待进一步分析。
 + *静态规划*：模型采用一次性规划，未考虑分期建设和动态调整的可能性。
 + *求解近似性*：定价优化中统一乘数法采用连续二分搜索，但回退策略仅枚举4个离散价格水平（$S_3$分段函数的4个区间代表值），未在全连续空间上精确寻优，存在近似误差。
@@ -805,6 +811,236 @@ $ pi_j = (R_j - C_j^("dir") + G_j - M_j - D_j) / (C_j^("dir") + M_j + D_j) $ <eq
   但对成本上涨的利润弹性较大，建议政府补贴机制引入成本指数联动条款。
 
 综合来看，本研究为嵌入式社区养老服务站的建设规划提供了系统的定量分析框架和可操作的决策参考。
+
+// ============================================================
+// 附录：核心算法代码
+// ============================================================
+#pagebreak()
+= 附录：核心算法代码
+
+== 人口预测（队列要素法）
+
+以下代码实现了问题一中的队列要素法递推预测。每年依次执行死亡率削减、
+健康状态转移和新进老人加入三个步骤。新进老人直接进入自理状态，
+不承受当年度死亡率和转移率削减（详见正文 §5.1 的人口学依据）。
+
+```python
+def predict_population(population, years=5, params=None):
+    p = params or {}
+    death_rate = p.get("death_rate", 0.05)
+    new_rate = p.get("new_rate", 0.07)
+    p_self_semi = p.get("self_to_semi", 0.045)
+    p_semi_dis = p.get("semi_to_dis", 0.10)
+
+    S = population["自理老人"].values.astype(float)
+    H = population["半失能老人"].values.astype(float)
+    D = population["失能老人"].values.astype(float)
+
+    history = [{"year": 0, "S": S.copy(), "H": H.copy(), "D": D.copy()}]
+
+    for t in range(1, years + 1):
+        S_surv = S * (1 - death_rate)
+        H_surv = H * (1 - death_rate)
+        D_surv = D * (1 - death_rate)
+
+        S_trans = S_surv * (1 - p_self_semi)
+        H_trans = S_surv * p_self_semi + H_surv * (1 - p_semi_dis)
+        D_trans = H_surv * p_semi_dis + D_surv
+
+        new_elderly = new_rate * (S + H + D)
+        S_next = S_trans + new_elderly
+        H_next = H_trans
+        D_next = D_trans
+        S, H, D = S_next, H_next, D_next
+        history.append({"year": t, "S": S.copy(),
+                        "H": H.copy(), "D": D.copy()})
+
+    end_item = history[years]
+    return communities, history, end_item["S"], end_item["H"], end_item["D"]
+```
+
+=== 用户均衡分配
+
+以下代码实现了问题二中用户均衡分配的最佳响应动态迭代过程。
+Phase 1 按距离贪心地初始化分配，Phase 2 迭代至每小区选择满意度最高的服务站，
+通过固定点迭代耦合 $S_2$（响应满意度）与站点负载率的反馈关系。
+
+```python
+def assign_user_equilibrium(
+    communities, config, distance_matrix, daily_demand, max_iter=30
+):
+    n = len(communities)
+    stations = {idx: size for idx, size in config}
+    if not stations:
+        return [-1] * n, {}, np.zeros(n), {}
+
+    dist_matrix = distance_matrix.values
+    station_list = list(stations.keys())
+    cap = {i: DAILY_CAP[stations[i]] for i in station_list}
+
+    # ---- Phase 1: 初始分配（贪心·距离优先） ----
+    neighborhood = {}
+    for j in range(n):
+        candidates = [
+            (i, dist_matrix[j][i]) for i in station_list
+            if dist_matrix[j][i] <= MAX_DIST
+        ]
+        candidates.sort(key=lambda x: x[1])
+        neighborhood[j] = [c[0] for c in candidates]
+
+    remaining_cap = {i: DAILY_CAP[stations[i]] for i in station_list}
+    assignment = [-1] * n
+    station_loads = {i: 0.0 for i in station_list}
+
+    for j in sorted(range(n), key=lambda j: daily_demand[j], reverse=True):
+        for i in neighborhood[j]:
+            if remaining_cap[i] >= daily_demand[j]:
+                assignment[j] = i
+                remaining_cap[i] -= daily_demand[j]
+                station_loads[i] += daily_demand[j]
+                break
+
+    # ---- Phase 2: 迭代至用户均衡 ----
+    s2_vals = {i: s2_response(station_loads[i] / cap[i])
+               for i in station_list}
+
+    for _ in range(max_iter):
+        switched = False
+        for j in range(n):
+            assigned_i = assignment[j]
+            if assigned_i < 0:
+                continue
+            s1_current = s1_distance(dist_matrix[j][assigned_i])
+            sat_current = W1 * s1_current + W2 * s2_vals[assigned_i] + W3 * 0.6
+            best_i, best_sat = assigned_i, sat_current
+            for i in station_list:
+                if i == assigned_i:
+                    continue
+                d = dist_matrix[j][i]
+                if d > MAX_DIST:
+                    continue
+                new_load = station_loads[i] + daily_demand[j]
+                if new_load > cap[i]:
+                    continue
+                s1_i = s1_distance(d)
+                new_s2_i = s2_response(new_load / cap[i])
+                sat_i = W1 * s1_i + W2 * new_s2_i + W3 * 0.6
+                if sat_i > best_sat:
+                    best_sat, best_i = sat_i, i
+            if best_i != assigned_i:
+                station_loads[assigned_i] -= daily_demand[j]
+                station_loads[best_i] += daily_demand[j]
+                s2_vals[assigned_i] = s2_response(
+                    station_loads[assigned_i] / cap[assigned_i])
+                s2_vals[best_i] = s2_response(
+                    station_loads[best_i] / cap[best_i])
+                assignment[j] = best_i
+                switched = True
+
+        # 容量释放后，为未覆盖小区寻找站点
+        for j in range(n):
+            if assignment[j] >= 0:
+                continue
+            for i in neighborhood[j]:
+                if remaining_cap[i] >= daily_demand[j]:
+                    assignment[j] = i
+                    remaining_cap[i] -= daily_demand[j]
+                    station_loads[i] += daily_demand[j]
+                    s2_vals[i] = s2_response(station_loads[i] / cap[i])
+                    switched = True
+                    break
+        if not switched:
+            break
+
+    s1_values = np.zeros(n)
+    for j in range(n):
+        if assignment[j] >= 0:
+            s1_values[j] = s1_distance(dist_matrix[j][assignment[j]])
+
+    return assignment, remaining_cap, s1_values, s2_vals
+```
+
+== 定价优化（离散枚举）
+
+以下代码实现了问题三中基于离散价格水平的定价优化枚举算法。
+遍历 $4^5 = 1024$ 种价格组合（5项非紧急服务 × 4个 $S_3$ 档位），
+筛选满足利润率约束的方案，并以加权满意度最大化为目标选取最优定价。
+
+```python
+S3_LEVELS = [
+    (1.0, 1.00),   # 平价（≤基准价）
+    (1.1, 0.90),   # 微溢价（高出10%以内）
+    (1.2, 0.75),   # 中溢价（高出10%~20%）
+    (1.5, 0.60),   # 高溢价（高出20%以上）
+]
+
+def evaluate_station_pricing(
+    station_name, size, assigned_comms,
+    base_prices, direct_costs, service_daily,
+    elderly_counts, s1_map, s2_val, comm_to_idx, services,
+):
+    n_services = len(base_prices)
+    emergency_idx = services.index("紧急救助")
+    opt_indices = [k for k in range(n_services) if k != emergency_idx]
+    n_opt = len(opt_indices)
+    comm_indices = np.array([comm_to_idx[c] for c in assigned_comms])
+    n_assigned = len(comm_indices)
+    comm_demands = service_daily[comm_indices, :]
+    comm_elderly = elderly_counts[comm_indices]
+    s1_vals = np.array([s1_map[c] for c in assigned_comms])
+
+    mgmt = DAILY_MGMT[size] * DAYS_PER_YEAR
+    depr = STATION_COST[size] * 10000 / 20.0
+    annual_subsidy_cap = SUBSIDY_DAILY_CAP[size] * DAYS_PER_YEAR
+
+    best, best_obj = None, -np.inf
+
+    for levels in product(range(len(S3_LEVELS)), repeat=n_opt):
+        s3_k = np.ones(n_services)
+        prices = base_prices.copy().astype(float)
+        for k_idx, opt_k in enumerate(opt_indices):
+            ratio, s3 = S3_LEVELS[levels[k_idx]]
+            s3_k[opt_k] = s3
+            prices[opt_k] = base_prices[opt_k] * ratio
+
+        demand_total = comm_demands.sum(axis=1)
+        weighted_s3 = comm_demands @ s3_k
+        s3_j = np.divide(weighted_s3, demand_total,
+                        out=np.ones(n_assigned), where=demand_total > 0)
+
+        s_j = W1 * s1_vals + W2 * s2_val + W3 * s3_j
+        np.clip(s_j, 0.6, 1.0, out=s_j)
+
+        eff_visits = comm_demands * s_j[:, np.newaxis]
+        annual_visits = eff_visits * DAYS_PER_YEAR
+        station_revenue = (annual_visits @ prices).sum()
+        station_direct_cost = (annual_visits @ direct_costs).sum()
+
+        non_emerg_mask = np.ones(n_services, dtype=bool)
+        non_emerg_mask[emergency_idx] = False
+        non_emerg_annual = annual_visits[:, non_emerg_mask].sum()
+        subsidy = min(non_emerg_annual * SUBSIDY_PER_VISIT,
+                      annual_subsidy_cap)
+
+        profit = (station_revenue - station_direct_cost
+                  + subsidy - mgmt - depr)
+        total_cost = station_direct_cost + mgmt + depr
+        profit_rate = profit / total_cost if total_cost > 0 else 0.0
+
+        if profit_rate < 0.0 - 1e-9 or profit_rate > 0.08 + 1e-9:
+            continue
+
+        weighted_s = float(np.sum(comm_elderly * s_j))
+        if weighted_s > best_obj:
+            best_obj = weighted_s
+            best = {"prices": prices.copy(), "s3_k": s3_k.copy(),
+                    "s_j": s_j.copy(), "s3_j": s3_j.copy(),
+                    "profit_rate": profit_rate, "subsidy": subsidy,
+                    "profit": profit,
+                    "weighted_satisfaction": weighted_s}
+
+    return best
+```
 
 // ============================================================
 // 参考文献
