@@ -1,2 +1,28 @@
-.agents/*
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 虚拟环境
 .venv/
+
+# agent 配置
+.agents/*
+
+# macOS
+.DS_Store
+
+# 浏览器自动化工具
+.playwright-cli/
+
+# 日志
+logs/
+
+# 生成结果（CSV + 图片）
+data/results/*.csv
+data/results/figures/*.pdf
+data/results/figures/*.png
+
+# 压缩包
+*.7z
+*.zip

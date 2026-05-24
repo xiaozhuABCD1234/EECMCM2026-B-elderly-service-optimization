@@ -24,6 +24,7 @@ uv run python -m code.models.model_4_sensitivity         # 灵敏度分析（独
 uv run python -m code.analysis.analyze_q1_results        # Q1结果6图
 uv run python -m code.analysis.visualize_distance        # 距离热力图+覆盖范围
 uv run python -m code.analysis.visualize_distance_map    # MDS拓扑地图
+uv run python -m code.analysis.visualize_q3_results      # Q3结果4图（定价对比+利润+满意度+可及性）
 ```
 
 ## 字体系统

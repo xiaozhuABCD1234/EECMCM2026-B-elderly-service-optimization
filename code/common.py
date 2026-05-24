@@ -29,6 +29,11 @@ MAX_PROFIT_RATE = 0.08
 MIN_PROFIT_RATE = 0.0
 
 
+W1 = 0.2
+W2 = 0.3
+W3 = 0.5
+
+
 def s1_distance(d):
     if d <= 300:
         return 1.00
@@ -66,7 +71,7 @@ def s3_price(price_ratio):
 
 
 def overall_satisfaction(s1, s2, s3):
-    s = 0.2 * s1 + 0.3 * s2 + 0.5 * s3
+    s = W1 * s1 + W2 * s2 + W3 * s3
     return max(0.6, min(1.0, s))
 
 
