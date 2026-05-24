@@ -66,7 +66,8 @@ def s3_price(price_ratio):
 
 
 def overall_satisfaction(s1, s2, s3):
-    return (s1 + s2 + s3) / 3.0
+    s = 0.2 * s1 + 0.3 * s2 + 0.5 * s3
+    return max(0.6, min(1.0, s))
 
 
 def load_base_data():

@@ -8,6 +8,7 @@ dependencies = [
     "openpyxl",
     "pandas",
     "pdfplumber",
+    "pulp>=2.9.0",
     "scipy>=1.10.0",
     "matplotlib>=3.7.0",
 ]

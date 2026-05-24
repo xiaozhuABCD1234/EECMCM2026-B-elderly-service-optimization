@@ -3,10 +3,15 @@ import numpy as np
 import pandas as pd
 
 from code.common import (
-    RESULTS_DIR, PROCESSED_DIR,
-    DEATH_RATE, NEW_ELDERLY_RATE, SELF_TO_SEMI, SEMI_TO_DISABLED,
+    RESULTS_DIR,
+    PROCESSED_DIR,
+    DEATH_RATE,
+    NEW_ELDERLY_RATE,
+    SELF_TO_SEMI,
+    SEMI_TO_DISABLED,
     DAYS_PER_MONTH,
-    predict_population, load_base_data,
+    predict_population,
+    load_base_data,
 )
 
 
@@ -27,17 +32,21 @@ def theoretical_monthly_demand(communities, demand, history, year=5):
             for et, pop_arr in zip(elderly_types, pop_arrays):
                 d = demand.loc[svc, et]
                 total = d * pop_arr[i]
-                result_records.append({
-                    "小区": community,
-                    "老人类型": et,
-                    "服务项目": svc,
-                    "理论月需求次数": round(total),
-                })
+                result_records.append(
+                    {
+                        "小区": community,
+                        "老人类型": et,
+                        "服务项目": svc,
+                        "理论月需求次数": round(total),
+                    }
+                )
 
     return pd.DataFrame(result_records)
 
 
-def constrained_monthly_demand(communities, population, demand, revenue, cap, history, year=5):
+def constrained_monthly_demand(
+    communities, population, demand, revenue, cap, history, year=5
+):
     """1.3 考虑消费约束后各小区各类老人月均服务需求次数"""
     item = history[year]
     S_end = item["S"]
@@ -81,13 +90,15 @@ def constrained_monthly_demand(communities, population, demand, revenue, cap, hi
                 d = demand.loc[service, elderly_type]
                 constrained_d = d if service in FREE_SERVICES else d * ratio
                 total_val = round(constrained_d * count)
-                result_records.append({
-                    "小区": community,
-                    "老人类型": elderly_type,
-                    "服务项目": service,
-                    "月均需求次数_每人": round(constrained_d, 2),
-                    "月均需求次数_总计": total_val,
-                })
+                result_records.append(
+                    {
+                        "小区": community,
+                        "老人类型": elderly_type,
+                        "服务项目": service,
+                        "月均需求次数_每人": round(constrained_d, 2),
+                        "月均需求次数_总计": total_val,
+                    }
+                )
 
     return pd.DataFrame(result_records)
 
@@ -102,14 +113,16 @@ def format_population_table(communities, history, years=None):
             continue
         for i, community in enumerate(communities):
             total = item["S"][i] + item["H"][i] + item["D"][i]
-            records.append({
-                "年份": y,
-                "小区": community,
-                "自理老人": round(item["S"][i], 1),
-                "半失能老人": round(item["H"][i], 1),
-                "失能老人": round(item["D"][i], 1),
-                "老人总数": round(total, 1),
-            })
+            records.append(
+                {
+                    "年份": y,
+                    "小区": community,
+                    "自理老人": round(item["S"][i], 1),
+                    "半失能老人": round(item["H"][i], 1),
+                    "失能老人": round(item["D"][i], 1),
+                    "老人总数": round(total, 1),
+                }
+            )
     return pd.DataFrame(records)
 
 
@@ -120,25 +133,44 @@ def solve_problem1():
     communities, history, S5, H5, D5 = predict_population(population, years=5)
 
     pop_table = format_population_table(communities, history, years=[1, 2, 3, 4, 5])
-    pop_table.to_csv(os.path.join(RESULTS_DIR, "1.1_population_prediction.csv"), index=False, encoding="utf-8-sig")
+    pop_table.to_csv(
+        os.path.join(RESULTS_DIR, "1.1_population_prediction.csv"),
+        index=False,
+        encoding="utf-8-sig",
+    )
     print("1.1 人口预测完成，保存至 data/results/1.1_population_prediction.csv")
 
     pivot1 = pop_table.pivot_table(
-        index=["年份"], columns="小区",
+        index=["年份"],
+        columns="小区",
         values=["自理老人", "半失能老人", "失能老人", "老人总数"],
     )
     print(pivot1.to_string(float_format=lambda x: f"{x:.1f}"))
 
     theo_demand = theoretical_monthly_demand(communities, demand, history, year=5)
-    theo_demand.to_csv(os.path.join(RESULTS_DIR, "1.2_theoretical_demand.csv"), index=False, encoding="utf-8-sig")
+    theo_demand.to_csv(
+        os.path.join(RESULTS_DIR, "1.2_theoretical_demand.csv"),
+        index=False,
+        encoding="utf-8-sig",
+    )
     print("\n1.2 理论月需求预测完成，保存至 data/results/1.2_theoretical_demand.csv")
 
-    pivot2 = theo_demand.pivot_table(index="小区", columns="服务项目", values="理论月需求次数")
+    pivot2 = theo_demand.pivot_table(
+        index="小区", columns="服务项目", values="理论月需求次数"
+    )
     print(pivot2.to_string())
 
-    const_demand = constrained_monthly_demand(communities, population, demand, revenue, cap, history, year=5)
-    const_demand.to_csv(os.path.join(RESULTS_DIR, "1.3_constrained_demand.csv"), index=False, encoding="utf-8-sig")
-    print("\n1.3 消费约束后需求预测完成，保存至 data/results/1.3_constrained_demand.csv")
+    const_demand = constrained_monthly_demand(
+        communities, population, demand, revenue, cap, history, year=5
+    )
+    const_demand.to_csv(
+        os.path.join(RESULTS_DIR, "1.3_constrained_demand.csv"),
+        index=False,
+        encoding="utf-8-sig",
+    )
+    print(
+        "\n1.3 消费约束后需求预测完成，保存至 data/results/1.3_constrained_demand.csv"
+    )
 
     pivot3 = const_demand[const_demand["老人类型"] == "自理"].pivot_table(
         index="小区", columns="服务项目", values="月均需求次数_每人"
