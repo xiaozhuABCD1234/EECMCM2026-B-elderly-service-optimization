@@ -274,6 +274,24 @@ def main():
 
     print_comparison(results)
 
+    records = []
+    for r in results:
+        records.append({
+            "场景": r["name"],
+            "站点配置": r["config_str"],
+            "覆盖率": round(r["coverage"] * 100, 1),
+            "Q3加权满意度": round(r["weighted_avg_s"], 4),
+            "Q3平均S3": round(r["weighted_avg_s3"], 4),
+            "Q2年利润_万元": round(r["annual_profit"] / 10000, 1),
+            "Q3年利润_万元": round(r["total_profit"] / 10000, 1),
+            "年补贴_万元": round(r["total_subsidy"] / 10000, 1),
+            "建设成本_万元": round(r["construction_cost_wan"], 0),
+        })
+    pd.DataFrame(records).to_csv(
+        os.path.join(RESULTS_DIR, "4.2_sensitivity_comparison.csv"),
+        index=False, encoding="utf-8-sig",
+    )
+
     print(f"\n\n{'=' * 70}")
     print("4.3 模型的不确定因素与应对策略")
     print(f"{'=' * 70}")
