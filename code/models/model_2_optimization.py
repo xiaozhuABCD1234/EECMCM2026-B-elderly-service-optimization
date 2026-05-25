@@ -149,6 +149,8 @@ def assign_user_equilibrium(
                 if best_i != assigned_i:
                     station_loads[assigned_i] -= daily_demand[j]
                     station_loads[best_i] += daily_demand[j]
+                    remaining_cap[assigned_i] += daily_demand[j]
+                    remaining_cap[best_i] -= daily_demand[j]
                     assignment[j] = best_i
                     s2_vals[assigned_i] = s2_response(
                         station_loads[assigned_i] / cap[assigned_i]

@@ -105,7 +105,7 @@ def run_q3(scenario, q2_result):
     comm_to_idx = {c: i for i, c in enumerate(comm_names)}
     elderly_counts = sum(q2_result["pop_tuple"])
 
-    base_prices = revenue["单次直接支出_元"].values.astype(float)
+    base_prices = revenue["单次营收_元"].values.astype(float)
     direct_costs = revenue["单次直接支出_元"].values.astype(float)
 
     rows = []

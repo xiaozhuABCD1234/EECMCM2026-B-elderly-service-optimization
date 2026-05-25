@@ -174,6 +174,7 @@ def compute_daily_demand_total(population, S, H, D, demand, revenue, cap):
     dis_cap = cap_dict["失能"]
 
     daily_per_community = np.zeros(n)
+    FREE_SERVICES = {"紧急救助"}
 
     for i in range(n):
         income = incomes[i]
@@ -183,18 +184,20 @@ def compute_daily_demand_total(population, S, H, D, demand, revenue, cap):
             ("失能", D[i], dis_cap),
         ]:
             limit_amount = income * limit_pct
-            theoretical_costs = []
+            paid_cost = 0.0
             for service in services:
+                if service in FREE_SERVICES:
+                    continue
                 d = demand.loc[service, elderly_type]
                 p = revenue_series.get(service, 0)
-                theoretical_costs.append(d * p)
-            total_cost = sum(theoretical_costs)
+                paid_cost += d * p
 
-            ratio = min(1.0, limit_amount / total_cost) if total_cost > 0 else 1.0
+            ratio = min(1.0, limit_amount / paid_cost) if paid_cost > 0 else 1.0
 
             for service in services:
                 d = demand.loc[service, elderly_type]
-                daily_per_community[i] += d * ratio * count
+                constrained_d = d if service in FREE_SERVICES else d * ratio
+                daily_per_community[i] += constrained_d * count
 
     return daily_per_community / DAYS_PER_MONTH
 
@@ -250,6 +253,7 @@ def compute_daily_service_demand(population, S, H, D, demand, revenue, cap):
     dis_cap = cap_dict["失能"]
 
     daily_demand = np.zeros((n, len(services)))
+    FREE_SERVICES = {"紧急救助"}
 
     for i in range(n):
         income = incomes[i]
@@ -259,16 +263,19 @@ def compute_daily_service_demand(population, S, H, D, demand, revenue, cap):
             ("失能", D[i], dis_cap),
         ]:
             limit_amount = income * limit_pct
-            theoretical_costs = []
-            for j, service in enumerate(services):
+            paid_cost = 0.0
+            for service in services:
+                if service in FREE_SERVICES:
+                    continue
                 d = demand.loc[service, elderly_type]
                 p = revenue_series.get(service, 0)
-                theoretical_costs.append(d * p)
-            total_cost = sum(theoretical_costs)
-            ratio = min(1.0, limit_amount / total_cost) if total_cost > 0 else 1.0
+                paid_cost += d * p
+
+            ratio = min(1.0, limit_amount / paid_cost) if paid_cost > 0 else 1.0
 
             for j, service in enumerate(services):
                 d = demand.loc[service, elderly_type]
-                daily_demand[i, j] += d * ratio * count
+                constrained_d = d if service in FREE_SERVICES else d * ratio
+                daily_demand[i, j] += constrained_d * count
 
     return daily_demand / DAYS_PER_MONTH

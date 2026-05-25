@@ -353,6 +353,46 @@ def plot_r6(cons):
     save(fig, "q1_r6_per_capita_demand")
 
 
+# ==================== R7: 各小区5年人口热力图 ====================
+
+def plot_pop_heatmap(pop):
+    """第1至第5年末各小区三类老人数量热力图（3栏并排）"""
+    fig, axes = plt.subplots(1, 3, figsize=(5.8, 4.0))
+    types = ["自理老人", "半失能老人", "失能老人"]
+    labels = ["自理老人 S", "半失能老人 H", "失能老人 D"]
+    cmaps = [plt.cm.Blues, plt.cm.YlOrBr, plt.cm.Reds]
+
+    pivot = pop.pivot_table(index="小区", columns="年份",
+                            values=types, aggfunc="first")
+
+    vmin, vmax = pop[types].min().min(), pop[types].max().max()
+
+    for ax, t, lab, cmap in zip(axes, types, labels, cmaps):
+        data = pivot[t].values  # shape (10, 5)
+        im = ax.imshow(data, cmap=cmap, aspect="auto", vmin=vmin, vmax=vmax)
+        for i in range(data.shape[0]):
+            for j in range(data.shape[1]):
+                v = data[i, j]
+                txt_color = "white" if v > (vmin + vmax) / 2 else "#333333"
+                ax.text(j, i, f"{v:.0f}", ha="center", va="center",
+                        fontsize=7, color=txt_color)
+        ax.set_xticks(range(5))
+        ax.set_xticklabels(range(1, 6), fontsize=8)
+        ax.set_yticks(range(10))
+        ax.set_yticklabels(pivot.index, fontsize=9)
+        ax.set_title(lab, fontsize=9)
+        ax.set_xlabel("年份")
+        for spine in ax.spines.values():
+            spine.set_visible(True)
+            spine.set_color("#cccccc")
+            spine.set_linewidth(0.4)
+        ax.tick_params(bottom=True, left=True)
+
+    fig.subplots_adjust(wspace=0.35, left=0.10, right=0.92)
+    fig.suptitle("第1年至第5年末各小区各类老人数量", fontsize=10)
+    save(fig, "q1_r7_pop_heatmap_5yr")
+
+
 # ==================== Main ====================
 
 def main():
@@ -364,12 +404,13 @@ def main():
     print("生成图表:")
     plot_r1(pop)
     plot_r2(pop)
+    plot_pop_heatmap(pop)
     plot_r3(theo)
     plot_r4(theo)
     plot_r5(theo, cons)
     plot_r6(cons)
 
-    print(f"\n完成！6 张图表，输出到 {OUT_DIR.resolve()}")
+    print(f"\n完成！7 张图表，输出到 {OUT_DIR.resolve()}")
 
 
 if __name__ == "__main__":

@@ -305,7 +305,7 @@ def solve_problem3():
     )
     services = list(demand.index)
 
-    base_prices = revenue["单次直接支出_元"].values.astype(float)
+    base_prices = revenue["单次营收_元"].values.astype(float)
     direct_costs = revenue["单次直接支出_元"].values.astype(float)
 
     q2_df = load_q2_solution()
